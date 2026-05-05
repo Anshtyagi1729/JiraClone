@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Project - MiniJira</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar"></aside>
+
+    <main class="main">
+      <div class="page-header">
+        <div style="display:flex;align-items:center;gap:12px">
+          <a href="/projects.html" class="btn btn-secondary btn-sm">Back</a>
+          <div>
+            <h1 class="page-title" id="project-name">Loading...</h1>
+            <p class="page-subtitle" id="project-desc"></p>
+          </div>
+          <span id="project-status-badge"></span>
+        </div>
+        <div class="actions" id="project-actions"></div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('board', this)">Board</button>
+        <button class="tab-btn" onclick="switchTab('backlog', this)">Backlog</button>
+        <button class="tab-btn" onclick="switchTab('sprints', this)">Sprints</button>
+        <button class="tab-btn" onclick="switchTab('members', this)">Members</button>
+      </div>
+
+      <!-- Board -->
+      <div id="tab-board">
+        <div style="margin-bottom:14px">
+          <button class="btn btn-primary btn-sm" onclick="openTaskModal(null, 'todo')">New Ticket</button>
+        </div>
+        <div class="board">
+          <div class="board-col">
+            <div class="board-col-header">
+              <span>To Do</span>
+              <span class="board-col-count" id="count-todo">0</span>
+            </div>
+            <div id="col-todo"></div>
+          </div>
+          <div class="board-col">
+            <div class="board-col-header">
+              <span>In Progress</span>
+              <span class="board-col-count" id="count-in_progress">0</span>
+            </div>
+            <div id="col-in_progress"></div>
+          </div>
+          <div class="board-col">
+            <div class="board-col-header">
+              <span>Done</span>
+              <span class="board-col-count" id="count-done">0</span>
+            </div>
+            <div id="col-done"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Backlog -->
+      <div id="tab-backlog" style="display:none">
+        <div style="margin-bottom:14px">
+          <button class="btn btn-primary btn-sm" onclick="openTaskModal(null, 'todo')">New Ticket</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Title</th>
+                <th>Status</th>
+                <th>Priority</th>
+                <th>Sprint</th>
+                <th>Assignee</th>
+                <th>Due</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="backlog-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Sprints -->
+      <div id="tab-sprints" style="display:none">
+        <div style="margin-bottom:14px">
+          <button class="btn btn-primary btn-sm" id="btn-new-sprint" onclick="openSprintModal(null)">New Sprint</button>
+        </div>
+        <div id="sprints-list"></div>
+      </div>
+
+      <!-- Members -->
+      <div id="tab-members" style="display:none">
+        <div style="margin-bottom:14px">
+          <button class="btn btn-primary btn-sm" id="btn-add-member" onclick="openAddMemberModal()">Add Member</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Name</th><th>Email</th><th>Role</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="members-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Ticket Modal (create + edit) -->
+  <div class="modal-backdrop" id="task-modal">
+    <div class="modal modal-wide">
+      <div class="modal-header">
+        <span class="modal-title" id="task-modal-title">New Ticket</span>
+        <button class="modal-close" onclick="closeModal('task-modal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="alert alert-error" id="task-error"></div>
+        <div class="form-group">
+          <label class="form-label">Title *</label>
+          <input type="text" id="task-title" class="form-input" placeholder="What needs to be done?">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Description</label>
+          <textarea id="task-desc" class="form-textarea" placeholder="Details..."></textarea>
+        </div>
+        <div class="two-col">
+          <div class="form-group">
+            <label class="form-label">Status</label>
+            <select id="task-status" class="form-select">
+              <option value="todo">To Do</option>
+              <option value="in_progress">In Progress</option>
+              <option value="done">Done</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Priority</label>
+            <select id="task-priority" class="form-select">
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+              <option value="critical">Critical</option>
+            </select>
+          </div>
+        </div>
+        <div class="two-col">
+          <div class="form-group">
+            <label class="form-label">Assignee</label>
+            <select id="task-assignee" class="form-select"></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Sprint</label>
+            <select id="task-sprint" class="form-select"></select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Due Date</label>
+          <input type="date" id="task-due" class="form-input">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-danger btn-sm" id="task-delete-btn" onclick="deleteCurrentTask()" style="margin-right:auto;display:none">Delete</button>
+        <button class="btn btn-secondary" onclick="closeModal('task-modal')">Cancel</button>
+        <button class="btn btn-primary" id="task-save-btn" onclick="saveTask()">Create</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sprint Modal -->
+  <div class="modal-backdrop" id="sprint-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <span class="modal-title" id="sprint-modal-title">New Sprint</span>
+        <button class="modal-close" onclick="closeModal('sprint-modal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="alert alert-error" id="sprint-error"></div>
+        <div class="form-group">
+          <label class="form-label">Name *</label>
+          <input type="text" id="sprint-name" class="form-input" placeholder="Sprint 1">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Goal</label>
+          <textarea id="sprint-goal" class="form-textarea" placeholder="What will be achieved?"></textarea>
+        </div>
+        <div class="two-col">
+          <div class="form-group">
+            <label class="form-label">Start Date</label>
+            <input type="date" id="sprint-start" class="form-input">
+          </div>
+          <div class="form-group">
+            <label class="form-label">End Date</label>
+            <input type="date" id="sprint-end" class="form-input">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('sprint-modal')">Cancel</button>
+        <button class="btn btn-primary" id="sprint-save-btn" onclick="saveSprint()">Create</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Member Modal -->
+  <div class="modal-backdrop" id="member-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <span class="modal-title">Add Member</span>
+        <button class="modal-close" onclick="closeModal('member-modal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="alert alert-error" id="member-error"></div>
+        <div class="form-group">
+          <label class="form-label">Select User</label>
+          <select id="member-user-select" class="form-select"></select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('member-modal')">Cancel</button>
+        <button class="btn btn-primary" id="member-save-btn" onclick="addMember()">Add</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/project.js"></script>
+</body>
+</html>

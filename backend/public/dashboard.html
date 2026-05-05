@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - MiniJira</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar"></aside>
+
+    <main class="main">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title" id="dash-greeting">Dashboard</h1>
+          <p class="page-subtitle">Here is what is happening across your projects.</p>
+        </div>
+        <button class="btn btn-primary" onclick="openGlobalTicketModal()">New Ticket</button>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-grid">
+        <div class="stat-card s-projects">
+          <div class="stat-value" id="stat-projects">-</div>
+          <div class="stat-label">Projects</div>
+        </div>
+        <div class="stat-card s-todo">
+          <div class="stat-value" id="stat-todo">-</div>
+          <div class="stat-label">My Open — To Do</div>
+        </div>
+        <div class="stat-card s-progress">
+          <div class="stat-value" id="stat-inprogress">-</div>
+          <div class="stat-label">My Open — In Progress</div>
+        </div>
+        <div class="stat-card s-done">
+          <div class="stat-value" id="stat-done">-</div>
+          <div class="stat-label">My Completed</div>
+        </div>
+      </div>
+
+      <!-- Two-column: my tasks + quick actions -->
+      <div class="dash-grid">
+        <!-- Left: My assigned open tasks -->
+        <div>
+          <div class="section-title">My Open Tasks</div>
+          <div class="table-wrap" id="my-tasks-list">
+            <div class="empty"><p>Loading...</p></div>
+          </div>
+        </div>
+
+        <!-- Right: overdue + quick actions -->
+        <div>
+          <div id="overdue-section" style="display:none">
+            <div class="section-title text-red">Overdue</div>
+            <div class="table-wrap" id="overdue-list" style="margin-bottom:20px"></div>
+          </div>
+
+          <div class="section-title">Quick Actions</div>
+          <div class="quick-panel">
+            <button class="quick-link" onclick="openGlobalTicketModal()">Create a new ticket</button>
+            <a class="quick-link" href="/tickets.html">View all tickets</a>
+            <a class="quick-link" href="/projects.html">Manage projects</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent activity table -->
+      <div class="section-title">Recent Activity</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Ticket</th>
+              <th>Project</th>
+              <th>Status</th>
+              <th>Priority</th>
+              <th>Assignee</th>
+              <th>Due</th>
+            </tr>
+          </thead>
+          <tbody id="recent-body"></tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/dashboard.js"></script>
+</body>
+</html>
